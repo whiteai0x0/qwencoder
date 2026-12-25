@@ -1,0 +1,26 @@
+const { contextBridge, ipcRenderer } = require("electron");
+contextBridge.exposeInMainWorld("ideAPI", {
+  openProject:()=>ipcRenderer.invoke("project:open"),
+  listFiles:(p)=>ipcRenderer.invoke("project:list",p),
+  readFile:(r,f)=>ipcRenderer.invoke("file:read",r,f),
+  writeFile:(r,f,c)=>ipcRenderer.invoke("file:write",r,f,c),
+  createEntry:(r,f,k)=>ipcRenderer.invoke("file:create",r,f,k),
+  terminalStart:(cwd)=>ipcRenderer.invoke("terminal:start",cwd),
+  terminalInput:(text)=>ipcRenderer.send("terminal:input",text),
+  terminalStop:()=>ipcRenderer.invoke("terminal:stop"),
+  onTerminalData:(cb)=>{const fn=(_e,data)=>cb(data);ipcRenderer.on("terminal:data",fn);return()=>ipcRenderer.removeListener("terminal:data",fn);},
+  agentRun:(payload)=>ipcRenderer.invoke("agent:run",payload),
+  agentStop:()=>ipcRenderer.send("agent:stop"),
+  respondApproval:(id,approved)=>ipcRenderer.send("agent:approval-response",{id,approved}),
+  onApprovalRequest:(cb)=>{const fn=(_e,data)=>cb(data);ipcRenderer.on("agent:approval-request",fn);return()=>ipcRenderer.removeListener("agent:approval-request",fn);},
+  gitStatus:(root)=>ipcRenderer.invoke("git:status",root),
+  gitDiff:(root)=>ipcRenderer.invoke("git:diff",root),
+  onAgentChunk:(cb)=>{const fn=(_e,data)=>cb(data);ipcRenderer.on("agent:chunk",fn);return()=>ipcRenderer.removeListener("agent:chunk",fn);},
+  onAgentStatus:(cb)=>{const fn=(_e,data)=>cb(data);ipcRenderer.on("agent:status",fn);return()=>ipcRenderer.removeListener("agent:status",fn);},
+  onAgentTool:(cb)=>{const fn=(_e,data)=>cb(data);ipcRenderer.on("agent:tool",fn);return()=>ipcRenderer.removeListener("agent:tool",fn);},
+  onAgentDone:(cb)=>{const fn=()=>cb();ipcRenderer.on("agent:done",fn);return()=>ipcRenderer.removeListener("agent:done",fn);},
+  ollamaModels:()=>ipcRenderer.invoke("ollama:models"),
+  ollamaChat:(payload)=>ipcRenderer.invoke("ollama:chat",payload),
+  onOllamaChunk:(cb)=>{const fn=(_e,data)=>cb(data);ipcRenderer.on("ollama:chunk",fn);return()=>ipcRenderer.removeListener("ollama:chunk",fn);},
+  onOllamaDone:(cb)=>{const fn=()=>cb();ipcRenderer.on("ollama:done",fn);return()=>ipcRenderer.removeListener("ollama:done",fn);}
+});
